@@ -17,7 +17,8 @@ Les illustrations déposées dans `uploads/` sont associées automatiquement par
 ## Administration
 
 - URL : `/admin.php` — compte par défaut `admin` / `flashfm107.2` (à changer dans « Utilisateurs »).
-- Gestion : actus (avec podcasts audio), grille des programmes, émissions, équipe, partenaires, pages, player, textes du site.
+- Gestion : **articles / podcasts** (chaque article embarque un fichier audio), grille des programmes, émissions, équipe, partenaires, pages, player, textes du site.
+- **Upload de podcast jusqu’à 60 Mo** : upload **indépendant** de l’enregistrement de l’article (XHR vers `admin.php?action=upload_audio`, réponse JSON) avec **barre de progression** ; repli sur l’upload classique au submit si JS indisponible. Limites PHP : `.user.ini` (FPM) et `php_value` dans `.htaccess` (mod_php) montées à 64M/70M.
 - **Layout** : switch thème sombre/clair + thème de Noël (neige, 🎄, bannière personnalisée, couleur d'accent).
 - **Notifications (SMTP)** : hôte, port, chiffrement (STARTTLS/SSL/aucun), login, mot de passe, adresse/nom d'envoi + bouton de test vers une destination choisie. Utilisé par tous les envois de mail du site.
 - **Horoscope et Agenda désactivables** : dans « Textes du site », cases « Afficher la page Horoscope » et « Afficher la page Agenda » (désactivées par défaut pour l'instant). Quand une page est désactivée, elle n'apparaît plus dans le menu Services ni en pied de page, la section accueil est masquée et l'URL renvoie 404.

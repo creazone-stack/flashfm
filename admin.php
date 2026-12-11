@@ -332,6 +332,25 @@ function admin_handle_action( $action, $section ) {
 			store_save_checked( 'concours', array( 'items' => $items ) );
 			redirect( 'admin.php?section=concours&msg=suppr' );
 
+		case 'upload_audio':
+			// Upload indépendant (XHR + barre de progression) : renvoie du JSON, n'enregistre pas l'article
+			header( 'Content-Type: application/json; charset=utf-8' );
+			$err = null;
+			$file = handle_audio_upload( 'audio_file', 'audio', 62914560, $err );
+			if ( ! $file ) {
+				http_response_code( 422 );
+				echo json_encode( array( 'ok' => false, 'error' => $err ?: 'Upload refusé.' ) );
+				exit;
+			}
+			echo json_encode( array(
+				'ok'       => true,
+				'url'      => upload_url( $file ),
+				'file'     => $file,
+				'size'     => (int) @filesize( UPLOAD_DIR . '/' . $file ),
+				'duration' => (int) round( audio_duration( UPLOAD_DIR . '/' . $file ) ),
+			) );
+			exit;
+
 		case 'save_article':
 			$posts = store_load( 'posts', array() );
 			$id = (int) $f( 'id' );

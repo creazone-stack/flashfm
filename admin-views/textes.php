@@ -15,7 +15,7 @@ $fields = array(
 	'bloc_dancefloor_kicker' => 'Kicker bloc DanceFloor', 'bloc_dancefloor_title' => 'Titre bloc DanceFloor', 'bloc_dancefloor_text' => 'Texte bloc DanceFloor',
 	'bloc_animateur_title' => 'Titre bloc animateur', 'bloc_animateur_text' => 'Texte bloc animateur', 'bloc_animateur_mail' => 'E-mail candidatures animateur',
 	'bandeau_pub_title' => 'Titre bandeau publicité', 'bandeau_pub_text' => 'Texte bandeau publicité',
-	'actus_fallback' => 'Texte affiché si aucune actu',
+	'actus_fallback' => 'Texte affiché si aucun podcast',
 	'horoscope_source' => 'Horoscope : URL du site partenaire (ex. https://sergeducas.be)',
 );
 ?>

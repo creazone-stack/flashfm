@@ -7,6 +7,14 @@ RewriteRule ^(.*)$ index.php?p=$1 [QSA,L]
 RewriteRule ^data/ - [F,L]
 Options -Indexes
 
+# Limites d'upload (mod_php ; avec PHP-FPM ce sont les valeurs de .user.ini qui priment)
+<IfModule mod_php.c>
+	php_value upload_max_filesize 64M
+	php_value post_max_size 70M
+	php_value max_execution_time 300
+	php_value memory_limit 256M
+</IfModule>
+
 # Assets statiques : cache court (les URLs sont versionnées ?v=..., donc un
 # changement de version invalide immédiatement le cache navigateur/proxy)
 <IfModule mod_headers.c>

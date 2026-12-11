@@ -896,20 +896,25 @@ function api_playlist( $station = '' ) {
 /* ============================================================
  * Upload d'images (admin)
  * ============================================================ */
-/* Upload d'un fichier audio (podcast d'une actu) : 20 Mo max, extension + en-tête vérifiés. */
-function handle_audio_upload( $field, $prefix = 'audio', $max_bytes = 20971520 ) {
+/* Upload d'un fichier audio (podcast) : 60 Mo max, extension + en-tête vérifiés.
+   $error (passé par référence) reçoit le motif du refus pour l'API d'upload indépendante. */
+function handle_audio_upload( $field, $prefix = 'audio', $max_bytes = 62914560, &$error = null ) {
+	$error = null;
 	if ( empty( $_FILES[ $field ] ) || UPLOAD_ERR_NO_FILE === $_FILES[ $field ]['error'] ) {
 		return '';
 	}
 	if ( UPLOAD_ERR_OK !== $_FILES[ $field ]['error'] ) {
+		$error = 'Erreur PHP à l’envoi du fichier (code ' . (int) $_FILES[ $field ]['error'] . ' — limite serveur atteinte ? voir upload_max_filesize / post_max_size).';
 		return '';
 	}
 	if ( isset( $_FILES[ $field ]['size'] ) && $_FILES[ $field ]['size'] > $max_bytes ) {
+		$error = 'Fichier trop volumineux : 60 Mo maximum (' . round( $max_bytes / 1048576 ) . ' Mo).';
 		return '';
 	}
 	$allowed = array( 'mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus', 'webm', 'mp4' );
 	$ext = strtolower( pathinfo( (string) $_FILES[ $field ]['name'], PATHINFO_EXTENSION ) );
 	if ( ! in_array( $ext, $allowed, true ) ) {
+		$error = 'Extension non acceptée (autorisées : MP3, WAV, OGG, M4A, AAC, FLAC, OPUS).';
 		return '';
 	}
 	$tmp = $_FILES[ $field ]['tmp_name'];
@@ -927,10 +932,12 @@ function handle_audio_upload( $field, $prefix = 'audio', $max_bytes = 20971520 )
 		$ok = ( 0 === strpos( $head, 'fLaC' ) );
 	}
 	if ( ! $ok ) {
+		$error = 'En-tête du fichier non reconnu comme un flux audio valide.';
 		return '';
 	}
 	$safe = $prefix . '-' . date( 'Ymd-His' ) . '-' . bin2hex( random_bytes( 4 ) ) . '.' . $ext;
 	if ( ! move_uploaded_file( $tmp, UPLOAD_DIR . '/' . $safe ) ) {
+		$error = 'Écriture impossible dans uploads/ (chmod -R 775 uploads).';
 		return '';
 	}
 	return $safe;

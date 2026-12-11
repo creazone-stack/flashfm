@@ -5,7 +5,7 @@ function nav_items() {
 	// Liste plate de toutes les pages (footer)
 	$items = array(
 		''            => 'Accueil',
-		'actus'       => 'Actus',
+		'actus'       => 'Podcasts',
 		'grille'      => 'Grille',
 		'equipe'      => 'L’équipe',
 		'publicite'   => 'Publicité',

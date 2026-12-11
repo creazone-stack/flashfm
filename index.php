@@ -290,7 +290,7 @@ function view_home() {
 	<!-- Actus -->
 	<section class="fe-section fe-section--alt">
 		<div class="fe-container">
-			<span class="fe-kicker">Actus</span>
+			<span class="fe-kicker">Podcasts</span>
 			<h2>La vie de la région</h2>
 			<div class="fe-actus">
 				<?php if ( $posts ) : foreach ( $posts as $p ) : ?>
@@ -312,7 +312,7 @@ function view_home() {
 					<p style="color:var(--grey)"><?php echo e( setting( 'actus_fallback' ) ); ?></p>
 				<?php endif; ?>
 			</div>
-			<div class="fe-actus__all"><a class="fe-btn fe-btn--ghost" href="<?php echo url( 'actus' ); ?>">Toutes les actus</a></div>
+			<div class="fe-actus__all"><a class="fe-btn fe-btn--ghost" href="<?php echo url( 'actus' ); ?>">Tous les podcasts</a></div>
 		</div>
 	</section>
 
@@ -451,13 +451,13 @@ function actu_card( $p ) {
 
 function view_actus() {
 	$all = posts();
-	fe_header( 'Actus', 'actus' );
-	page_title_block( 'Flash FM', 'Actus — La vie de la région' );
+	fe_header( 'Podcasts', 'actus' );
+	page_title_block( 'Flash FM', 'Podcasts — La vie de la région' );
 	?>
 	<section class="fe-section">
 		<div class="fe-container">
 			<form method="get" action="<?php echo url( 'recherche' ); ?>" class="fe-form" style="margin-top:0;margin-bottom:10px;padding:14px 18px;display:flex;gap:10px">
-				<input type="search" name="q" placeholder="Rechercher une actu…" style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--ink);padding:11px 14px;font:inherit">
+				<input type="search" name="q" placeholder="Rechercher un podcast…" style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--ink);padding:11px 14px;font:inherit">
 				<button type="submit" class="fe-btn" style="min-height:44px;padding:11px 22px">Rechercher</button>
 			</form>
 			<div class="fe-posts">
@@ -987,7 +987,7 @@ function view_recherche() {
 	?>
 	<div class="fe-content">
 		<form method="get" action="<?php echo url( 'recherche' ); ?>" class="fe-form" style="margin-top:0;padding:14px 18px;display:flex;gap:10px">
-			<input type="search" name="q" value="<?php echo e( $q ); ?>" placeholder="Rechercher une actu…" style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--ink);padding:11px 14px;font:inherit">
+			<input type="search" name="q" value="<?php echo e( $q ); ?>" placeholder="Rechercher un podcast…" style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--ink);padding:11px 14px;font:inherit">
 			<button type="submit" class="fe-btn" style="min-height:44px;padding:11px 22px">Rechercher</button>
 		</form>
 		<?php if ( $results ) : foreach ( $results as $p ) : ?>

@@ -1,7 +1,7 @@
 <?php
 /** Tableau de bord. */
 $counts = array(
-	'Articles'   => count( posts() ),
+	'Articles / Podcasts' => count( posts() ),
 	'Émissions'  => count( emissions() ),
 	'Animateurs' => count( animateurs() ),
 	'Partenaires'=> count( partenaires() ),

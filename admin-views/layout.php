@@ -9,7 +9,7 @@ function admin_menu() {
 		'smtp'        => 'Notifications (SMTP)',
 		'player'      => 'Player & radios',
 		'concours'    => 'Concours',
-		'articles'    => 'Articles (actus)',
+		'articles'    => 'Articles / Podcasts',
 		'grille'      => 'Grille antenne',
 		'emissions'   => 'Émissions',
 		'equipe'      => 'Animateurs',

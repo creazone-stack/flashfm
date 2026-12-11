@@ -83,7 +83,12 @@ h2 { font-size: 1.1rem; margin: 28px 0 12px; }
 	.adm-nav { order: 3; width: 100%; }
 }
 
-/* Éditeur HTML léger (actus, émissions) */
+/* Barre de progression de l'upload audio indépendant */
+.adm-progress { position: relative; height: 22px; margin-top: 8px; background: var(--adm-surface-2); border: 1px solid var(--adm-border); border-radius: 999px; overflow: hidden; }
+.adm-progress__fill { height: 100%; width: 0; background: var(--adm-red); transition: width .15s ease; }
+.adm-progress__pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+
+/* Éditeur HTML léger (podcasts, émissions) */
 .adm-editor { border: 1px solid var(--adm-border, rgba(255,255,255,.14)); border-radius: 10px; overflow: hidden; background: var(--adm-bg, #101014); }
 .adm-editor__bar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; background: rgba(255,255,255,.05); border-bottom: 1px solid var(--adm-border, rgba(255,255,255,.14)); }
 .adm-editor__btn { font-family: inherit; font-size: .78rem; font-weight: 700; color: #dfe3ea; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 7px; padding: 5px 9px; cursor: pointer; }

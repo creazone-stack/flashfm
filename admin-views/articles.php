@@ -11,6 +11,6 @@ foreach ( posts() as $p ) {
 	);
 }
 ?>
-<h1>Articles (actus)</h1>
-<p><a class="adm-btn adm-btn--small" href="<?php echo url( 'admin.php?section=article-form' ); ?>">+ Nouvel article</a></p>
+<h1>Articles / Podcasts</h1>
+<p><a class="adm-btn adm-btn--small" href="<?php echo url( 'admin.php?section=article-form' ); ?>">+ Nouvel article / podcast</a></p>
 <?php adm_table( array( 'Image', 'Titre', 'Date', 'Actions' ), $rows ); ?>
