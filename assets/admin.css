@@ -5,16 +5,16 @@
 	--adm-red: #B00020; --adm-red-light: #FF8A94;
 }
 * { box-sizing: border-box; }
-body.admin { margin: 0; background: var(--adm-bg); color: var(--adm-ink); font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; }
+body.admin { margin: 0; background: var(--adm-bg); color: var(--adm-ink); font-family: 'Instrument Sans', system-ui, sans-serif; line-height: 1.6; }
 a { color: var(--adm-red-light); text-decoration: none; }
 a:hover { text-decoration: underline; }
-h1, h2, h3 { font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; color: #fff; text-transform: uppercase; letter-spacing: -.01em; }
+h1, h2, h3 { font-family: 'Unbounded', 'Instrument Sans', system-ui, sans-serif; color: #fff; text-transform: uppercase; letter-spacing: -.01em; }
 h1 { font-size: 1.5rem; margin: 0 0 18px; }
 h2 { font-size: 1.1rem; margin: 28px 0 12px; }
 
 .adm-top { position: sticky; top: 0; z-index: 50; background: rgba(0,0,0,.9); border-bottom: 1px solid var(--adm-border); backdrop-filter: blur(8px); }
 .adm-top__inner { max-width: 1200px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.adm-brand { font-family: 'Space Grotesk'; font-weight: 800; color: #fff; font-size: 1.05rem; }
+.adm-brand { font-family: 'Unbounded'; font-weight: 800; color: #fff; font-size: 1.05rem; }
 .adm-nav { display: flex; gap: 2px; flex-wrap: wrap; }
 .adm-nav a { color: var(--adm-grey); font-size: .85rem; font-weight: 600; padding: 7px 11px; border-radius: 8px; }
 .adm-nav a:hover { color: #fff; background: var(--adm-surface-2); text-decoration: none; }
@@ -29,18 +29,18 @@ h2 { font-size: 1.1rem; margin: 28px 0 12px; }
 .adm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 10px; }
 .adm-card { background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 14px; padding: 18px; display: block; }
 .adm-card:hover { border-color: var(--adm-red); text-decoration: none; }
-.adm-card b { display: block; font-family: 'Space Grotesk'; color: #fff; font-size: 1rem; }
+.adm-card b { display: block; font-family: 'Unbounded'; color: #fff; font-size: 1rem; }
 .adm-card span { color: var(--adm-grey); font-size: .85rem; }
 
 .adm-table { width: 100%; border-collapse: collapse; background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 12px; overflow: hidden; font-size: .92rem; }
-.adm-table th { text-align: left; background: var(--adm-surface-2); color: #fff; font-family: 'Space Grotesk'; padding: 10px 12px; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+.adm-table th { text-align: left; background: var(--adm-surface-2); color: #fff; font-family: 'Unbounded'; padding: 10px 12px; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
 .adm-table td { padding: 10px 12px; border-top: 1px solid var(--adm-border); vertical-align: top; }
 .adm-table img.adm-thumb { width: 56px; height: 40px; object-fit: cover; border-radius: 6px; }
 
 .adm-form { background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 14px; padding: 24px; }
 .adm-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .adm-field { margin-bottom: 16px; }
-.adm-field label { display: block; font-family: 'Space Grotesk'; font-weight: 700; font-size: .8rem; color: #fff; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.adm-field label { display: block; font-family: 'Unbounded'; font-weight: 700; font-size: .8rem; color: #fff; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
 .adm-field input[type="text"], .adm-field input[type="email"], .adm-field input[type="tel"], .adm-field input[type="date"],
 .adm-field input[type="url"], .adm-field input[type="number"], .adm-field input[type="password"],
 .adm-field select, .adm-field textarea {
@@ -53,7 +53,7 @@ h2 { font-size: 1.1rem; margin: 28px 0 12px; }
 .adm-field input[type="color"] { width: 60px; height: 38px; padding: 2px; background: var(--adm-surface-2); border: 1px solid var(--adm-border); border-radius: 8px; }
 .adm-field input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--adm-red); }
 
-.adm-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--adm-red); color: #fff; border: 0; border-radius: 999px; padding: 11px 22px; font-family: 'Space Grotesk'; font-weight: 700; font-size: .9rem; cursor: pointer; min-height: 44px; }
+.adm-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--adm-red); color: #fff; border: 0; border-radius: 999px; padding: 11px 22px; font-family: 'Unbounded'; font-weight: 700; font-size: .9rem; cursor: pointer; min-height: 44px; }
 .adm-btn:hover { background: #A80F1B; text-decoration: none; }
 .adm-btn--ghost { background: transparent; border: 2px solid rgba(255,255,255,.7); color: #fff; }
 .adm-btn--ghost:hover { background: #fff; color: #000; }

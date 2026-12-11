@@ -42,7 +42,7 @@ function admin_header( $section, $flash ) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin — <?php echo e( setting( 'site_name', 'Flash FM' ) ); ?></title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="<?php echo asset( 'admin.css' ); ?>?v=2027.4">
 </head>
 <body class="admin">

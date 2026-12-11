@@ -69,7 +69,7 @@ function fe_header( $title, $current = '' ) {
 <title><?php echo e( $title ? $title . ' — ' . $name : $name . ' — ' . setting( 'site_slogan', 'La bande son de votre région !' ) ); ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?php echo asset( 'style.css' ); ?>?v=2027.5">
 <link rel="stylesheet" href="<?php echo asset( 'player.css' ); ?>?v=2027.4">
 <?php if ( $fete ) : ?><link rel="stylesheet" href="<?php echo asset( 'fete.css' ); ?>?v=2027.1"><?php endif; ?>

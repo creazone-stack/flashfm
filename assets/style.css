@@ -1,7 +1,7 @@
 /* ============================================================
    Flash FM — thème 2027 (autonome, sans WordPress)
    Fond noir, verre dépoli, dégradés rouge #B00020 / gris anthracite #1F1F23
-   (couleurs du logo), typo Space Grotesk + Inter.
+   (couleurs du logo), typo Unbounded + Instrument Sans.
    ============================================================ */
 
 :root {
@@ -17,11 +17,11 @@
 	--ink: #F2F4F8;
 	--grey: #9AA3B2;
 	--grad: linear-gradient(120deg, var(--red) 0%, var(--red-light) 45%, var(--blue) 100%);
-	--radius: 22px;
+	--radius: 26px;
 	--glow-red: 0 0 44px rgba(176, 0, 32, .4);
 	--glow-blue: 0 0 44px rgba(31, 31, 35, .6);
-	--font-d: 'Space Grotesk', 'Archivo', system-ui, sans-serif;
-	--font-b: 'Inter', system-ui, sans-serif;
+	--font-d: 'Unbounded', 'Archivo', system-ui, sans-serif;
+	--font-b: 'Instrument Sans', system-ui, sans-serif;
 	--header-h: 150px;
 	--player-h: 96px;
 }
@@ -59,8 +59,8 @@ h1, h2, h3, h4 {
 	letter-spacing: -.03em;
 	color: #fff;
 }
-h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); text-transform: uppercase; }
-h2 { font-size: clamp(1.8rem, 4vw, 3rem); text-transform: uppercase; }
+h1 { font-size: clamp(2rem, 5.6vw, 4rem); text-transform: uppercase; }
+h2 { font-size: clamp(1.4rem, 3.2vw, 2.3rem); text-transform: uppercase; }
 h3 { font-size: 1.2rem; }
 
 .fe-container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
@@ -78,17 +78,28 @@ h3 { font-size: 1.2rem; }
 .fe-kicker::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--red-light); box-shadow: 0 0 10px var(--red-light); }
 .fe-lead { color: var(--grey); font-size: 1.05rem; max-width: 620px; margin-top: 14px; }
 
+/* Cartes : survol avec halo rouge */
+.fe-actu, .fe-partner, .fe-radio-card, .fe-agenda-card, .fe-hist48__item {
+	transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.fe-actu:hover, .fe-partner:hover, .fe-radio-card:hover, .fe-agenda-card:hover, .fe-hist48__item:hover {
+	border-color: var(--red);
+	box-shadow: 0 10px 34px rgba(176, 0, 32, .28);
+	transform: translateY(-3px);
+}
+
 /* Boutons */
 .fe-btn {
 	display: inline-flex; align-items: center; gap: 10px;
-	font-family: var(--font-d); font-weight: 700; font-size: .95rem;
+	font-family: var(--font-d); font-weight: 700; font-size: .8rem;
+	letter-spacing: .12em; text-transform: uppercase;
 	background: var(--grad); color: #fff;
-	padding: 15px 30px; border-radius: 999px; border: 0;
+	padding: 16px 32px; border-radius: 14px; border: 0;
 	box-shadow: var(--glow-red);
 	transition: transform .2s ease, box-shadow .2s ease;
 	min-height: 50px;
 }
-.fe-btn:hover { transform: translateY(-3px) scale(1.02); text-decoration: none; box-shadow: 0 0 60px rgba(210,23,35,.5); }
+.fe-btn:hover { transform: translateY(-3px) scale(1.02); text-decoration: none; box-shadow: 0 0 70px rgba(176, 0, 32, .65); }
 .fe-btn--ghost {
 	background: transparent; color: #fff;
 	border: 1px solid var(--border); box-shadow: none;
@@ -111,15 +122,15 @@ h3 { font-size: 1.2rem; }
 .fe-logo img {
 	height: 96px; width: auto; border-radius: 16px;
 	transform-origin: 50% 50%;
-	animation: fe-logo-halo 4.5s ease-in-out infinite, fe-logo-sway 8s ease-in-out infinite;
+	animation: fe-logo-halo 3.6s ease-in-out infinite, fe-logo-sway 8s ease-in-out infinite;
 }
 @keyframes fe-logo-halo {
-	0%, 100% { filter: drop-shadow(0 0 5px rgba(176, 0, 32, .35)); }
-	50%      { filter: drop-shadow(0 0 18px rgba(176, 0, 32, .7)); }
+	0%, 100% { filter: drop-shadow(0 0 8px rgba(176, 0, 32, .55)); }
+	50%      { filter: drop-shadow(0 0 26px rgba(176, 0, 32, .95)) drop-shadow(0 0 60px rgba(176, 0, 32, .45)); }
 }
 @keyframes fe-logo-sway {
-	0%, 100% { transform: rotate(-1.3deg); }
-	50%      { transform: rotate(1.3deg); }
+	0%, 100% { transform: rotate(-1.4deg) scale(1.015); }
+	50%      { transform: rotate(1.4deg) scale(1.015); }
 }
 .fe-nav { margin-left: auto; }
 .fe-nav ul { display: flex; gap: 4px; }
@@ -135,6 +146,11 @@ h3 { font-size: 1.2rem; }
 	font-family: var(--font-d); font-weight: 700; font-size: .78rem; letter-spacing: .1em;
 	padding: 10px 18px; border-radius: 999px; box-shadow: var(--glow-red);
 	white-space: nowrap;
+	animation: fe-live-pulse 2.2s ease-in-out infinite;
+}
+@keyframes fe-live-pulse {
+	0%, 100% { box-shadow: 0 0 18px rgba(176, 0, 32, .45); }
+	50%      { box-shadow: 0 0 44px rgba(176, 0, 32, .95); }
 }
 .fe-header__live:hover { text-decoration: none; transform: scale(1.04); }
 .fe-header__fb {
@@ -197,7 +213,7 @@ h3 { font-size: 1.2rem; }
 .fe-hero__inner { padding-bottom: 40px; }
 .fe-hero__badge {
 	display: inline-flex; align-items: center; gap: 10px;
-	background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25);
+	background: rgba(176, 0, 32, .18); border: 1px solid rgba(176, 0, 32, .6);
 	backdrop-filter: blur(8px);
 	font-family: var(--font-d); font-weight: 700; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase;
 	color: #fff; padding: 10px 20px; border-radius: 999px; margin-bottom: 26px;
@@ -205,9 +221,8 @@ h3 { font-size: 1.2rem; }
 .fe-hero__badge .fe-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: fe-pulse 1.4s infinite; }
 .fe-hero h1 {
 	max-width: 900px;
-	white-space: nowrap;
-	font-size: clamp(1.7rem, 5.6vw, 4.2rem);
-	background: linear-gradient(180deg, #fff 55%, rgba(255,255,255,.55));
+	font-size: clamp(1.5rem, 4.8vw, 3.4rem);
+	background: linear-gradient(180deg, #fff 42%, var(--red-light) 135%);
 	-webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .fe-hero h1 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -699,12 +714,12 @@ body.layout-fete .fe-podcast { border-left-color: var(--fete-accent, #C8102E); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.fe-hero__bg::before, .fe-hero__bg::after, .fe-hero__np .fe-hero__vinyl, .fe-marquee__track, .fe-eq i, .fe-hero__eq i, .fe-slot__live-badge .fe-dot, .fe-hero__badge .fe-dot, .fe-logo img, .fe-footer__brand img { animation: none !important; }
+	.fe-hero__bg::before, .fe-hero__bg::after, .fe-hero__np .fe-hero__vinyl, .fe-marquee__track, .fe-eq i, .fe-hero__eq i, .fe-slot__live-badge .fe-dot, .fe-hero__badge .fe-dot, .fe-logo img, .fe-footer__brand img, .fe-header__live { animation: none !important; }
 	html { scroll-behavior: auto; }
 }
 
 /* Logo du footer : halo lumineux discret */
-.fe-footer__brand img { border-radius: 16px; animation: fe-logo-halo 4.5s ease-in-out infinite; }
+.fe-footer__brand img { border-radius: 16px; animation: fe-logo-halo 3.6s ease-in-out infinite; }
 
 /* ============================================================
    18. Ajustements 2027.3
@@ -868,10 +883,10 @@ body.theme-light .fe-nav a:hover, body.theme-light .fe-nav .current-menu-item a 
 body.theme-light .fe-nav ul.fe-nav__sub { background: rgba(252, 251, 249, .98); box-shadow: 0 18px 50px rgba(20, 20, 25, .18); }
 body.theme-light .fe-nav ul.fe-nav__sub a { color: var(--grey); }
 body.theme-light .fe-hero h1 {
-	background: linear-gradient(180deg, #141416 55%, rgba(20, 20, 22, .55));
+	background: linear-gradient(180deg, #141416 42%, var(--red) 135%);
 	-webkit-background-clip: text; background-clip: text; color: transparent;
 }
-body.theme-light .fe-hero__badge { background: rgba(20, 20, 25, .06); border-color: rgba(20, 20, 25, .22); color: #141416; }
+body.theme-light .fe-hero__badge { background: rgba(176, 0, 32, .08); border-color: rgba(176, 0, 32, .5); color: #141416; }
 body.theme-light .fe-hero__fx {
 	background-image:
 		linear-gradient(rgba(20, 20, 25, .05) 1px, transparent 1px),
@@ -881,7 +896,7 @@ body.theme-light .fe-hero__np {
 	background: var(--surface); border-color: var(--border);
 }
 body.theme-light .fe-hero__np-title, body.theme-light .fe-upnext__now-title { color: #141416; }
-body.theme-light .fe-kicker { background: rgba(176, 0, 32, .08); border-color: rgba(176, 0, 32, .3); }
+body.theme-light .fe-kicker { background: transparent; border-left-color: var(--red); }
 body.theme-light .fe-btn--ghost { color: #141416; }
 body.theme-light .fe-btn--ghost:hover { color: var(--red-dark); border-color: var(--red-dark); }
 body.theme-light .fe-actu, body.theme-light .fe-upnext__item, body.theme-light .fe-hist48__item,
