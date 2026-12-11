@@ -1,7 +1,8 @@
 <?php /** Liste des animateurs. */
 $rows = array();
 foreach ( animateurs() as $a ) {
-	$img = ! empty( $a['photo'] ) ? '<img class="adm-thumb" style="border-radius:50%;width:40px;height:40px" src="' . e( $a['photo'] ) . '" alt="">' : '';
+	$a_ph = animateur_photo( $a );
+	$img = $a_ph ? '<img class="adm-thumb" style="border-radius:50%;width:40px;height:40px" src="' . e( $a_ph ) . '" alt="">' : '';
 	$rows[] = array(
 		$img,
 		'<b>' . e( $a['name'] ) . '</b>',

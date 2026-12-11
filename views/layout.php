@@ -37,8 +37,8 @@ function header_menu() {
 	if ( $services ) {
 		$menu['services'] = array( 'label' => 'Services', 'children' => $services );
 	}
-	$menu['radio']    = array( 'label' => 'La radio', 'children' => array( 'grille' => 'Grille', 'equipe' => 'L’équipe', 'publicite' => 'Publicité', 'partenariat' => 'Ambassadeur' ) );
-	$menu['contact']  = array( 'label' => 'Contact' );
+	$menu['radio']    = array( 'label' => 'La radio', 'children' => array( 'grille' => 'Grille', 'equipe' => 'L’équipe' ) );
+	$menu['contact']  = array( 'label' => 'Contact', 'children' => array( 'contact' => 'Contact', 'publicite' => 'Publicité', 'partenariat' => 'Ambassadeur' ) );
 	if ( concours_visible() ) {
 		$menu['concours'] = array( 'label' => '🎁 Concours', 'concours' => true );
 	}
@@ -66,7 +66,7 @@ function fe_header( $title, $current = '' ) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?php echo e( $title ? $title . ' — ' . $name : $name . ' — ' . setting( 'site_slogan', 'La radio d’ici !' ) ); ?></title>
+<title><?php echo e( $title ? $title . ' — ' . $name : $name . ' — ' . setting( 'site_slogan', 'La bande son de votre région !' ) ); ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -87,7 +87,7 @@ function fe_header( $title, $current = '' ) {
 #freg-history-panel[hidden]{display:none}
 </style>
 </head>
-<body class="<?php echo e( $current ); ?><?php echo $fete ? ' layout-fete' : ''; ?>"<?php if ( $fete ) : ?> style="--fete-accent:<?php echo e( fete_accent() ); ?>"<?php endif; ?>>
+<body class="<?php echo e( $current ); ?><?php echo $fete ? ' layout-fete' : ''; ?><?php echo 'light' === setting( 'theme', 'dark' ) ? ' theme-light' : ''; ?>"<?php if ( $fete ) : ?> style="--fete-accent:<?php echo e( fete_accent() ); ?>"<?php endif; ?>>
 
 <header class="fe-header">
 	<?php if ( $fete ) : ?>
@@ -147,7 +147,7 @@ function fe_footer() {
 			<div class="fe-footer__brand">
 				<img src="<?php echo e( logo_src() ); ?>" alt="<?php echo e( $name ); ?>">
 				<h4><?php echo e( $name ); ?> — 107.2 FM</h4>
-				<p><?php echo e( setting( 'site_slogan', 'La radio qui bouge avec vous.' ) ); ?></p>
+				<p><?php echo e( setting( 'site_slogan', 'La bande son de votre région !' ) ); ?></p>
 				<p style="margin-top:12px">
 					<?php echo nl2br( e( setting( 'address' ) ) ); ?><br>
 					<?php if ( setting( 'address2' ) ) : ?><?php echo nl2br( e( setting( 'address2' ) ) ); ?><br><?php endif; ?>
@@ -182,6 +182,7 @@ function fe_footer() {
 		</div>
 		<div class="fe-footer__bottom">
 			<span>© <?php echo date( 'Y' ); ?> <?php echo e( $name ); ?>. Tous droits réservés.</span>
+			<span>✨ Réalisé avec passion par <a href="https://www.creazone.be" target="_blank" rel="noopener">Creazone</a></span>
 			<nav>
 				<a href="<?php echo url( 'publicite' ); ?>">Publicité</a>
 				<a href="<?php echo url( 'partenariat' ); ?>">Devenez ambassadeur</a>

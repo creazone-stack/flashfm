@@ -5,6 +5,8 @@ function admin_menu() {
 	return array(
 		'dash'        => 'Tableau de bord',
 		'textes'      => 'Textes du site',
+		'theme'       => 'Layout',
+		'smtp'        => 'Notifications (SMTP)',
 		'player'      => 'Player & radios',
 		'concours'    => 'Concours',
 		'articles'    => 'Articles (actus)',

@@ -188,7 +188,7 @@ function seed_if_empty() {
 
 	$settings = array(
 		'site_name'     => 'Flash FM',
-		'site_slogan'   => 'Le son de votre région !',
+		'site_slogan'   => 'La bande son de votre région !',
 		'hero_title'    => 'Couvin · Chimay, en direct !',
 		'hero_slogan'   => 'Flash FM 107.2 FM — Couvin & Chimay : le meilleur de la musique, les infos locales et les rendez-vous de votre région, en direct et sur le net.',
 		'logo_url'      => 'assets/logo-flashfm.png',
@@ -241,8 +241,8 @@ function seed_if_empty() {
 		array(
 			'id' => 1, 'slug' => 'bienvenue-sur-flashfm', 'title' => 'Bienvenue sur le nouveau site de Flash FM !',
 			'date' => now_ts(),
-			'excerpt' => 'Flash FM, le son de votre région : écoutez-nous sur 107.2 FM à Couvin et Chimay.',
-			'content' => '<p>Bienvenue sur le nouveau site de Flash FM, le son de votre région ! Retrouvez ici toute l’actualité, la grille des programmes et notre équipe d’animateurs.</p><p>Écoutez-nous en direct sur <strong>107.2 FM</strong> (Couvin · Chimay) et en webradio sur www.flashfmlaradio.be.</p>',
+			'excerpt' => 'Flash FM, la bande son de votre région : écoutez-nous sur 107.2 FM à Couvin et Chimay.',
+			'content' => '<p>Bienvenue sur le nouveau site de Flash FM, la bande son de votre région ! Retrouvez ici toute l’actualité, la grille des programmes et notre équipe d’animateurs.</p><p>Écoutez-nous en direct sur <strong>107.2 FM</strong> (Couvin · Chimay) et en webradio sur www.flashfmlaradio.be.</p>',
 			'image' => '',
 			'audio' => '',
 			'audio_duration' => 0,
@@ -259,6 +259,10 @@ function seed_if_empty() {
 		array( 'id' => 5, 'slug' => 'jihem',               'name' => 'Jihem',              'role' => 'Animateur',  'bio' => 'Pop Rock Time (dim 17h–18h).', 'photo' => '' ),
 		array( 'id' => 6, 'slug' => 'fred-macnzo',         'name' => 'Fred Macnzo',        'role' => 'DJ',         'bio' => 'Fred Macnzo (dim 18h–19h) : Electronic Reworks.', 'photo' => '' ),
 		array( 'id' => 7, 'slug' => 'olivier-pregardien',  'name' => 'Olivier Prégardien', 'role' => 'Animateur',  'bio' => 'Génération vinyle, l’émission (sam 21h–24h).', 'photo' => '' ),
+		array( 'id' => 8, 'slug' => 'alex',                 'name' => 'Alex',               'role' => 'Animateur',  'bio' => '', 'photo' => '' ),
+		array( 'id' => 9, 'slug' => 'gerald',               'name' => 'Gérald',             'role' => 'Animateur',  'bio' => '', 'photo' => '' ),
+		array( 'id' => 10, 'slug' => 'renaud',              'name' => 'Renaud',             'role' => 'Animateur',  'bio' => '', 'photo' => '' ),
+		array( 'id' => 11, 'slug' => 'olivier',             'name' => 'Olivier',            'role' => 'Animateur',  'bio' => '', 'photo' => '' ),
 	);
 	store_save( 'animateurs', $animateurs );
 
@@ -389,6 +393,66 @@ function station_logo_url( $st ) {
 	if ( '' !== $logo && ! preg_match( '#^https?://#', $logo ) ) { return url( ltrim( $logo, '/' ) ); }
 	return $logo;
 }
+
+/* ============================================================
+ * Illustrations déposées dans uploads/ (émissions, animateurs,
+ * couverture, bannière) : résolution par nom de fichier.
+ * ============================================================ */
+function uploads_normalize( $s ) {
+	$s = remove_accents_local( strtolower( (string) $s ) );
+	return preg_replace( '/[^a-z0-9]+/', '', $s );
+}
+function uploads_find( $prefix, $name ) {
+	static $index = null;
+	if ( null === $index ) {
+		$index = array();
+		foreach ( glob( UPLOAD_DIR . '/*' ) ?: array() as $f ) {
+			$base = basename( $f );
+			if ( preg_match( '/^([a-z]+)-(.+)\.([a-z0-9]+)$/i', $base, $m ) ) {
+				$index[ strtolower( $m[1] ) ][ uploads_normalize( $m[2] ) ] = $base;
+			}
+		}
+	}
+	if ( empty( $index[ $prefix ] ) ) { return ''; }
+	$want = uploads_normalize( $name );
+	$aliases = array(
+		'emission'   => array(
+			'le1214aveceseverine' => '1214severine',
+			'le1618'               => 'philippedujardin',
+			'le1718aveccharles'    => 'charles1718',
+			'poprocktime'          => 'rocktime',
+			'100dance'             => 'dancefloor',
+		),
+		'animateur' => array( 'gil' => 'gilvasa' ),
+	);
+	if ( isset( $aliases[ $prefix ][ $want ] ) ) { $want = $aliases[ $prefix ][ $want ]; }
+	if ( isset( $index[ $prefix ][ $want ] ) ) { return upload_url( $index[ $prefix ][ $want ] ); }
+	foreach ( $index[ $prefix ] as $k => $file ) {
+		if ( '' !== $want && 0 === strpos( $k, $want ) ) { return upload_url( $file ); }
+	}
+	return '';
+}
+function emission_image( $em ) {
+	if ( ! empty( $em['image'] ) ) { return $em['image']; }
+	return uploads_find( 'emission', isset( $em['slug'] ) ? $em['slug'] : '' );
+}
+function animateur_photo( $a ) {
+	if ( ! empty( $a['photo'] ) ) { return $a['photo']; }
+	return uploads_find( 'animateur', isset( $a['slug'] ) ? $a['slug'] : '' );
+}
+function pub_cover_image() {
+	$s = setting( 'img_pub' );
+	if ( '' !== $s ) { return $s; }
+	foreach ( glob( UPLOAD_DIR . '/couverture-*' ) ?: array() as $f ) { return upload_url( basename( $f ) ); }
+	return '';
+}
+function hero_bg_image() {
+	$s = setting( 'hero_img' );
+	if ( '' !== $s ) { return $s; }
+	foreach ( glob( UPLOAD_DIR . '/banner-*' ) ?: array() as $f ) { return upload_url( basename( $f ) ); }
+	return '';
+}
+
 function agenda_raw() {
 	if ( ! is_file( AGENDA_FILE ) || ! is_readable( AGENDA_FILE ) ) { return array(); }
 	$data = json_decode( (string) file_get_contents( AGENDA_FILE ), true );
@@ -593,6 +657,88 @@ function remove_accents_local( $s ) {
 /* ============================================================
  * API interne : nowplaying + playlist (proxy AzuraCast / Icecast)
  * ============================================================ */
+
+/* ============================================================
+ * Métadonnées « now playing » lues directement dans le flux audio
+ * (tag ID3 embarqué dans le MP3 ou bloc ICY StreamTitle).
+ * ============================================================ */
+function id3_frame_text( $tag, $id ) {
+	$pos = 10;
+	$len = strlen( $tag );
+	while ( $pos + 10 <= $len ) {
+		$fid = substr( $tag, $pos, 4 );
+		if ( ! preg_match( '/^[A-Z0-9]{4}$/', $fid ) ) { break; }
+		$fsz = unpack( 'N', substr( $tag, $pos + 4, 4 ) )[1];
+		if ( $fsz <= 0 || $pos + 10 + $fsz > $len ) { break; }
+		if ( $fid === $id && $fsz > 1 ) {
+			$enc = ord( substr( $tag, $pos + 10, 1 ) );
+			$val = substr( $tag, $pos + 11, $fsz - 1 );
+			if ( ( 1 === $enc || 2 === $enc ) && function_exists( 'mb_convert_encoding' ) ) {
+				$val = mb_convert_encoding( $val, 'UTF-8', 2 === $enc ? 'UTF-16BE' : 'UTF-16' );
+			}
+			return trim( $val );
+		}
+		$pos += 10 + $fsz;
+	}
+	return '';
+}
+function stream_audio_metadata( $stream_url ) {
+	$key = 'streammeta_' . md5( (string) $stream_url );
+	$cached = cache_get( $key );
+	if ( null !== $cached && is_array( $cached ) ) { return $cached; }
+	$out = array( 'title' => '', 'artist' => '', 'server' => '' );
+	$p = parse_url( (string) $stream_url );
+	if ( empty( $p['host'] ) ) { return $out; }
+	$scheme = isset( $p['scheme'] ) ? strtolower( $p['scheme'] ) : 'http';
+	$port = ! empty( $p['port'] ) ? (int) $p['port'] : ( 'https' === $scheme ? 443 : 80 );
+	$path = isset( $p['path'] ) && '' !== $p['path'] ? $p['path'] : '/';
+	if ( ! empty( $p['query'] ) ) { $path .= '?' . $p['query']; }
+	$fp = @stream_socket_client( ( 'https' === $scheme ? 'ssl://' : 'tcp://' ) . $p['host'] . ':' . $port, $errno, $errstr, 5 );
+	if ( ! $fp ) { cache_set( $key, $out, 10 ); return $out; }
+	stream_set_timeout( $fp, 6 );
+	fwrite( $fp, "GET {$path} HTTP/1.0\r\nHost: {$p['host']}\r\nUser-Agent: FlashFM-Site/1.0\r\nIcy-MetaData: 1\r\nAccept: */*\r\nConnection: close\r\n\r\n" );
+	$headers = '';
+	while ( ! feof( $fp ) ) {
+		$line = fgets( $fp );
+		if ( false === $line ) { break; }
+		$headers .= $line;
+		if ( "\r\n" === $line || "\n" === $line ) { break; }
+	}
+	$metaint = 0;
+	if ( preg_match( '/icy-metaint:\s*(\d+)/i', $headers, $m ) ) { $metaint = (int) $m[1]; }
+	if ( preg_match( '/icy-name:[^\r\n]*/i', $headers, $m ) ) { $out['server'] = trim( preg_replace( '/^icy-name:\s*/i', '', $m[0] ) ); }
+	$read = '';
+	while ( strlen( $read ) < 65536 && ! feof( $fp ) ) {
+		$chunk = fread( $fp, 65536 - strlen( $read ) );
+		if ( false === $chunk || '' === $chunk ) { break; }
+		$read .= $chunk;
+	}
+	fclose( $fp );
+	// 1) tag ID3v2 embarqué au début du MP3 (titre embarqué dans le fichier)
+	if ( 'ID3' === substr( $read, 0, 3 ) && strlen( $read ) > 10 ) {
+		$sz = ( ( ord( $read[6] ) & 0x7F ) << 21 ) | ( ( ord( $read[7] ) & 0x7F ) << 14 ) | ( ( ord( $read[8] ) & 0x7F ) << 7 ) | ( ord( $read[9] ) & 0x7F );
+		$tag = substr( $read, 0, min( 10 + $sz, strlen( $read ) ) );
+		$t = id3_frame_text( $tag, 'TIT2' );
+		if ( '' !== $t ) {
+			$out['title'] = $t;
+			$out['artist'] = id3_frame_text( $tag, 'TPE1' );
+		}
+	}
+	// 2) bloc de métadonnées ICY (StreamTitle='...')
+	if ( '' === $out['title'] && $metaint > 0 && strlen( $read ) > $metaint + 1 ) {
+		$meta = substr( $read, $metaint + 1 );
+		if ( preg_match( "/StreamTitle='([^']*)'/i", $meta, $m ) ) {
+			$t = trim( $m[1] );
+			if ( '' !== $t ) {
+				if ( preg_match( '/^(.*?)\s+-\s+(.+)$/', $t, $mm ) ) { $out['artist'] = trim( $mm[1] ); $t = trim( $mm[2] ); }
+				$out['title'] = $t;
+			}
+		}
+	}
+	cache_set( $key, $out, 5 );
+	return $out;
+}
+
 function api_nowplaying( $slug ) {
 	$cfg = player_cfg();
 	$stations = isset( $cfg['stations'] ) ? $cfg['stations'] : array();
@@ -642,6 +788,27 @@ function api_nowplaying( $slug ) {
 			}
 		}
 		cache_set( $cache_key, array( 'none' => true ), 20 );
+	}
+
+	// Source 1b : métadonnées lues directement dans le flux (ID3 embarqué / ICY)
+	if ( ! empty( $station['stream_url'] ) ) {
+		$meta = stream_audio_metadata( $station['stream_url'] );
+		if ( '' !== $meta['title'] ) {
+			$title = clean_title( $meta['title'] );
+			$payload = array(
+				'station'   => $station['slug'],
+				'title'     => $title,
+				'artist'    => $meta['artist'],
+				'art'       => lookup_art( $meta['artist'], $title ),
+				'show'      => $meta['server'],
+				'is_live'   => false,
+				'listeners' => 0,
+				'history'   => array(),
+				'source'    => 'stream',
+			);
+			cache_set( 'np_' . $station['slug'], $payload, max( 5, $refresh - 2 ) );
+			return $payload;
+		}
 	}
 
 	// Source 2 : API AzuraCast
@@ -1119,13 +1286,90 @@ function concours_featured() {
 	return isset( $vis[0] ) ? $vis[0] : null;
 }
 
-/* Envoi de mail (formulaires) — best effort */
+/* Envoi de mail (formulaires) — SMTP si configuré (admin « Notifications »), sinon mail() du serveur */
 function send_mail( $to, $subject, $body, $reply_to = '' ) {
+	$s = settings();
+	$smtp = isset( $s['smtp'] ) && is_array( $s['smtp'] ) ? $s['smtp'] : array();
+	if ( ! empty( $smtp['enabled'] ) && ! empty( $smtp['host'] ) && ! empty( $smtp['from'] ) ) {
+		$res = smtp_send( $smtp, $to, $subject, $body, $reply_to );
+		return ! empty( $res['ok'] );
+	}
 	$headers = "Content-Type: text/plain; charset=UTF-8\r\nFrom: " . $to . "\r\n";
 	if ( $reply_to ) {
 		$headers .= 'Reply-To: ' . $reply_to . "\r\n";
 	}
 	return @mail( $to, '=?UTF-8?B?' . base64_encode( $subject ) . '?=', $body, $headers );
+}
+/* Client SMTP minimal (EHLO/HELO, STARTTLS, AUTH LOGIN, MAIL/RCPT/DATA) */
+function smtp_send( $cfg, $to, $subject, $body, $reply_to = '' ) {
+	$host = (string) $cfg['host'];
+	$enc  = isset( $cfg['encryption'] ) ? $cfg['encryption'] : 'tls';
+	$port = ! empty( $cfg['port'] ) ? (int) $cfg['port'] : ( 'ssl' === $enc ? 465 : 587 );
+	$fp = @stream_socket_client( ( 'ssl' === $enc ? 'ssl://' : 'tcp://' ) . $host . ':' . $port, $errno, $errstr, 10 );
+	if ( ! $fp ) { return array( 'ok' => false, 'error' => 'Connexion impossible : ' . $errstr . ' (' . $errno . ')' ); }
+	stream_set_timeout( $fp, 15 );
+	$read = function () use ( $fp ) {
+		$buf = '';
+		while ( ! feof( $fp ) ) {
+			$l = fgets( $fp, 515 );
+			if ( false === $l ) { break; }
+			$buf .= $l;
+			if ( isset( $l[3] ) && ' ' === $l[3] ) { break; }
+		}
+		return $buf;
+	};
+	$cmd = function ( $c ) use ( $fp, $read ) {
+		fwrite( $fp, $c . "\r\n" );
+		return $read();
+	};
+	$fail = function ( $msg ) use ( $fp ) {
+		@fwrite( $fp, "QUIT\r\n" );
+		@fclose( $fp );
+		return array( 'ok' => false, 'error' => $msg );
+	};
+	$localhost = isset( $_SERVER['HTTP_HOST'] ) && '' !== $_SERVER['HTTP_HOST'] ? $_SERVER['HTTP_HOST'] : 'localhost';
+	$r = $read();
+	if ( 220 !== (int) substr( $r, 0, 3 ) ) { return $fail( 'Salutation SMTP refusée : ' . trim( $r ) ); }
+	$r = $cmd( 'EHLO ' . $localhost );
+	if ( (int) substr( $r, 0, 3 ) < 200 || (int) substr( $r, 0, 3 ) >= 300 ) {
+		$r = $cmd( 'HELO ' . $localhost );
+		if ( (int) substr( $r, 0, 3 ) < 200 || (int) substr( $r, 0, 3 ) >= 300 ) { return $fail( 'EHLO/HELO refusé : ' . trim( $r ) ); }
+	}
+	if ( 'tls' === $enc ) {
+		$r = $cmd( 'STARTTLS' );
+		if ( 220 !== (int) substr( $r, 0, 3 ) ) { return $fail( 'STARTTLS refusé : ' . trim( $r ) ); }
+		if ( ! @stream_socket_enable_crypto( $fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT ) ) { return $fail( 'Échec du chiffrement TLS' ); }
+		$cmd( 'EHLO ' . $localhost );
+	}
+	$user = isset( $cfg['user'] ) ? (string) $cfg['user'] : '';
+	$pass = isset( $cfg['pass'] ) ? (string) $cfg['pass'] : '';
+	if ( '' !== $user ) {
+		$r = $cmd( 'AUTH LOGIN' );
+		if ( 334 !== (int) substr( $r, 0, 3 ) ) { return $fail( 'AUTH LOGIN non supporté : ' . trim( $r ) ); }
+		$r = $cmd( base64_encode( $user ) );
+		if ( 334 !== (int) substr( $r, 0, 3 ) ) { return $fail( 'Identifiant refusé : ' . trim( $r ) ); }
+		$r = $cmd( base64_encode( $pass ) );
+		if ( 235 !== (int) substr( $r, 0, 3 ) ) { return $fail( 'Mot de passe refusé : ' . trim( $r ) ); }
+	}
+	$from = ! empty( $cfg['from'] ) ? (string) $cfg['from'] : $user;
+	$r = $cmd( 'MAIL FROM:<' . $from . '>' );
+	if ( (int) substr( $r, 0, 3 ) < 200 || (int) substr( $r, 0, 3 ) >= 300 ) { return $fail( 'MAIL FROM refusé : ' . trim( $r ) ); }
+	$r = $cmd( 'RCPT TO:<' . $to . '>' );
+	if ( (int) substr( $r, 0, 3 ) < 200 || (int) substr( $r, 0, 3 ) >= 300 ) { return $fail( 'RCPT TO refusé : ' . trim( $r ) ); }
+	$r = $cmd( 'DATA' );
+	if ( 354 !== (int) substr( $r, 0, 3 ) ) { return $fail( 'DATA refusé : ' . trim( $r ) ); }
+	$from_name = ! empty( $cfg['from_name'] ) ? (string) $cfg['from_name'] : 'Flash FM';
+	$headers = 'From: =?UTF-8?B?' . base64_encode( $from_name ) . '?= <' . $from . ">\r\n"
+		. 'To: ' . $to . "\r\n"
+		. 'Subject: =?UTF-8?B?' . base64_encode( $subject ) . "?=\r\n"
+		. "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n";
+	if ( $reply_to ) { $headers .= 'Reply-To: ' . $reply_to . "\r\n"; }
+	fwrite( $fp, $headers . "\r\n" . str_replace( "\r\n.", "\r\n..", $body ) . "\r\n.\r\n" );
+	$r = $read();
+	@fwrite( $fp, "QUIT\r\n" );
+	@fclose( $fp );
+	if ( (int) substr( $r, 0, 3 ) >= 200 && (int) substr( $r, 0, 3 ) < 300 ) { return array( 'ok' => true ); }
+	return array( 'ok' => false, 'error' => 'Envoi refusé : ' . trim( $r ) );
 }
 
 /* Démarrage : seed au premier lancement */

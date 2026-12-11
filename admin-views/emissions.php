@@ -1,7 +1,8 @@
 <?php /** Liste des émissions. */
 $rows = array();
 foreach ( emissions() as $em ) {
-	$img = ! empty( $em['image'] ) ? '<img class="adm-thumb" src="' . e( $em['image'] ) . '" alt="">' : '';
+	$em_img = emission_image( $em );
+	$img = $em_img ? '<img class="adm-thumb" src="' . e( $em_img ) . '" alt="">' : '';
 	$anim = ! empty( $em['animateur_id'] ) ? find_animateur( $em['animateur_id'] ) : null;
 	$rows[] = array(
 		$img,

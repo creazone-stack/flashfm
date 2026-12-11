@@ -92,16 +92,57 @@ function admin_handle_action( $action, $section ) {
 
 		case 'save_textes':
 			$s = settings();
-			foreach ( array( 'site_name','site_slogan','hero_title','hero_slogan','logo_url','hero_img','img_dancefloor','img_animateur','img_pub','address','address2','phone','phone2','email','pub_contact','facebook','facebook_dfs','mail_to','mail_publicite','mail_partenariat','bloc_dancefloor_kicker','bloc_dancefloor_title','bloc_dancefloor_text','bloc_animateur_title','bloc_animateur_text','bloc_animateur_mail','bandeau_pub_title','bandeau_pub_text','marquee_text','actus_fallback','horoscope_source','fete_label' ) as $k ) {
+			foreach ( array( 'site_name','site_slogan','hero_title','hero_slogan','logo_url','hero_img','img_dancefloor','img_animateur','img_pub','address','address2','phone','phone2','email','pub_contact','facebook','facebook_dfs','mail_to','mail_publicite','mail_partenariat','bloc_dancefloor_kicker','bloc_dancefloor_title','bloc_dancefloor_text','bloc_animateur_title','bloc_animateur_text','bloc_animateur_mail','bandeau_pub_title','bandeau_pub_text','marquee_text','actus_fallback','horoscope_source' ) as $k ) {
 				$s[ $k ] = $f( $k );
 			}
 			$s['horoscope_enabled'] = ! empty( $_POST['horoscope_enabled'] ) ? 1 : 0;
 			$s['agenda_enabled'] = ! empty( $_POST['agenda_enabled'] ) ? 1 : 0;
-			$s['fete_enabled'] = ! empty( $_POST['fete_enabled'] ) ? 1 : 0;
-			$accent = $f( 'fete_accent' );
-			$s['fete_accent'] = preg_match( '/^#[0-9a-fA-F]{6}$/', $accent ) ? $accent : '#C8102E';
 			store_save_checked( 'settings', $s );
 			redirect( 'admin.php?section=textes&msg=ok' );
+
+		case 'save_layout':
+			$s = settings();
+			$theme = $f( 'theme' );
+			$s['theme'] = in_array( $theme, array( 'dark', 'light' ), true ) ? $theme : 'dark';
+			$s['fete_enabled'] = ! empty( $_POST['fete_enabled'] ) ? 1 : 0;
+			$s['fete_label'] = $f( 'fete_label' );
+			$accent = $f( 'fete_accent' );
+			$s['fete_accent'] = preg_match( '/^#[0-9a-fA-F]{6}$/', $accent ) ? $accent : '#B00020';
+			store_save_checked( 'settings', $s );
+			redirect( 'admin.php?section=theme&msg=ok' );
+
+		case 'save_smtp':
+			$s = settings();
+			$smtp = isset( $s['smtp'] ) && is_array( $s['smtp'] ) ? $s['smtp'] : array();
+			$smtp['enabled'] = ! empty( $_POST['smtp_enabled'] ) ? 1 : 0;
+			$smtp['host'] = $f( 'smtp_host' );
+			$smtp['port'] = max( 1, (int) $f( 'smtp_port' ) );
+			$enc = $f( 'smtp_encryption' );
+			$smtp['encryption'] = in_array( $enc, array( 'none', 'tls', 'ssl' ), true ) ? $enc : 'tls';
+			$smtp['user'] = $f( 'smtp_user' );
+			if ( '' !== $f( 'smtp_pass' ) ) { $smtp['pass'] = $f( 'smtp_pass' ); }
+			$smtp['from'] = $f( 'smtp_from' );
+			$smtp['from_name'] = $f( 'smtp_from_name' );
+			$s['smtp'] = $smtp;
+			store_save_checked( 'settings', $s );
+			redirect( 'admin.php?section=smtp&msg=ok' );
+
+		case 'smtp_test':
+			$to = isset( $_POST['smtp_test_to'] ) ? trim( (string) $_POST['smtp_test_to'] ) : '';
+			$res = array( 'ok' => false, 'error' => '' );
+			if ( ! filter_var( $to, FILTER_VALIDATE_EMAIL ) ) {
+				$res['error'] = 'Adresse de destination invalide.';
+			} else {
+				$ss = settings();
+				$smtp = isset( $ss['smtp'] ) && is_array( $ss['smtp'] ) ? $ss['smtp'] : array();
+				if ( empty( $smtp['enabled'] ) || empty( $smtp['host'] ) || empty( $smtp['from'] ) ) {
+					$res['error'] = 'SMTP non configuré : cochez « utiliser SMTP » et renseignez hôte + adresse d’envoi, puis enregistrez.';
+				} else {
+					$res = smtp_send( $smtp, $to, '[Flash FM] Test d’envoi SMTP', "Ceci est un e-mail de test envoyé depuis l’administration du site Flash FM.\nSi vous recevez ce message, la configuration SMTP est correcte.\n", '' );
+				}
+			}
+			cache_set( 'smtp_test_result', $res, 300 );
+			redirect( 'admin.php?section=smtp&msg=' . ( ! empty( $res['ok'] ) ? 'test_ok' : 'erreur' ) );
 
 		case 'save_player':
 			$s = settings();

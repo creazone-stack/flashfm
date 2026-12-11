@@ -42,20 +42,5 @@ $fields = array(
 	<div class="adm-field">
 		<label><input type="checkbox" name="agenda_enabled" value="1" <?php echo setting( 'agenda_enabled', 1 ) ? 'checked' : ''; ?>> Afficher la page « Agenda » (menu Services, section « prochains événements » sur l’accueil et lien en pied de page)</label>
 	</div>
-	<h2 style="margin-top:26px">Layout saisonnier « fêtes 2026/2027 »</h2>
-	<p style="color:var(--adm-grey);font-size:.9rem">Un layout festif (neige, bandeau de vœux dans le header, accents recolorés, 🎄 sur le logo) applicable d’un clic sur <b>toutes les pages</b> du site.</p>
-	<div class="adm-field">
-		<label><input type="checkbox" name="fete_enabled" value="1" <?php echo setting( 'fete_enabled', 0 ) ? 'checked' : ''; ?>> Activer le layout « fêtes 2026/2027 » sur tout le site</label>
-	</div>
-	<div class="row">
-		<div class="adm-field">
-			<label for="fete_label">Texte du bandeau de vœux (header)</label>
-			<input type="text" id="fete_label" name="fete_label" maxlength="120" value="<?php echo e( setting( 'fete_label', '🎄 Joyeuses fêtes 2026 — 2027 ! 🎁' ) ); ?>">
-		</div>
-		<div class="adm-field">
-			<label for="fete_accent">Couleur d’accent du layout festif</label>
-			<input type="color" id="fete_accent" name="fete_accent" value="<?php echo e( preg_match( '/^#[0-9a-fA-F]{6}$/', (string) setting( 'fete_accent', '#C8102E' ) ) ? setting( 'fete_accent', '#C8102E' ) : '#C8102E' ); ?>">
-		</div>
-	</div>
 	<div class="adm-actions"><button type="submit" class="adm-btn">Enregistrer</button></div>
 </form>

@@ -235,7 +235,7 @@ function view_home() {
 	fe_header( '', '' );
 	?>
 	<section class="fe-hero" id="fe-ecouter">
-		<div class="fe-hero__bg" aria-hidden="true"></div>
+		<?php $hero_bg = hero_bg_image(); ?><div class="fe-hero__bg" aria-hidden="true"<?php if ( $hero_bg ) : ?> style="background-image:url('<?php echo e( $hero_bg ); ?>');background-size:cover;background-position:center;opacity:.28"<?php endif; ?>></div>
 		<div class="fe-hero__fx" aria-hidden="true"></div>
 		<div class="fe-hero__eq" id="fe-hero-eq" aria-hidden="true"></div>
 		<div class="fe-container fe-hero__inner">
@@ -287,6 +287,35 @@ function view_home() {
 	</section>
 	<?php endif; ?>
 
+	<!-- Actus -->
+	<section class="fe-section fe-section--alt">
+		<div class="fe-container">
+			<span class="fe-kicker">Actus</span>
+			<h2>La vie de la région</h2>
+			<div class="fe-actus">
+				<?php if ( $posts ) : foreach ( $posts as $p ) : ?>
+					<article class="fe-actu">
+						<a class="fe-actu__thumbwrap" href="<?php echo url( 'actus/' . $p['slug'] ); ?>">
+							<?php if ( ! empty( $p['image'] ) ) : ?>
+								<img class="fe-actu__thumb" src="<?php echo e( $p['image'] ); ?>" alt="" loading="lazy">
+							<?php else : ?>
+								<div class="fe-actu__thumb--ph">📰</div>
+							<?php endif; ?>
+						</a>
+						<div class="fe-actu__body">
+							<span class="fe-actu__date"><?php echo e( fmt_date( $p['date'] ) ); ?></span>
+							<h3 class="fe-actu__title"><a href="<?php echo url( 'actus/' . $p['slug'] ); ?>"><?php echo e( $p['title'] ); ?></a><?php if ( ! empty( $p['audio'] ) ) : ?> <span class="fe-actu__podcast" title="Podcast disponible">🎧</span><?php endif; ?></h3>
+							<p><?php echo e( $p['excerpt'] ); ?></p>
+						</div>
+					</article>
+				<?php endforeach; else : ?>
+					<p style="color:var(--grey)"><?php echo e( setting( 'actus_fallback' ) ); ?></p>
+				<?php endif; ?>
+			</div>
+			<div class="fe-actus__all"><a class="fe-btn fe-btn--ghost" href="<?php echo url( 'actus' ); ?>">Toutes les actus</a></div>
+		</div>
+	</section>
+
 	<!-- À suivre -->
 	<section class="fe-section">
 		<div class="fe-container">
@@ -322,35 +351,6 @@ function view_home() {
 		</div>
 	</section>
 
-	<!-- Actus -->
-	<section class="fe-section fe-section--alt">
-		<div class="fe-container">
-			<span class="fe-kicker">Actus</span>
-			<h2>La vie de la région</h2>
-			<div class="fe-actus">
-				<?php if ( $posts ) : foreach ( $posts as $p ) : ?>
-					<article class="fe-actu">
-						<a class="fe-actu__thumbwrap" href="<?php echo url( 'actus/' . $p['slug'] ); ?>">
-							<?php if ( ! empty( $p['image'] ) ) : ?>
-								<img class="fe-actu__thumb" src="<?php echo e( $p['image'] ); ?>" alt="" loading="lazy">
-							<?php else : ?>
-								<div class="fe-actu__thumb--ph">📰</div>
-							<?php endif; ?>
-						</a>
-						<div class="fe-actu__body">
-							<span class="fe-actu__date"><?php echo e( fmt_date( $p['date'] ) ); ?></span>
-							<h3 class="fe-actu__title"><a href="<?php echo url( 'actus/' . $p['slug'] ); ?>"><?php echo e( $p['title'] ); ?></a><?php if ( ! empty( $p['audio'] ) ) : ?> <span class="fe-actu__podcast" title="Podcast disponible">🎧</span><?php endif; ?></h3>
-							<p><?php echo e( $p['excerpt'] ); ?></p>
-						</div>
-					</article>
-				<?php endforeach; else : ?>
-					<p style="color:var(--grey)"><?php echo e( setting( 'actus_fallback' ) ); ?></p>
-				<?php endif; ?>
-			</div>
-			<div class="fe-actus__all"><a class="fe-btn fe-btn--ghost" href="<?php echo url( 'actus' ); ?>">Toutes les actus</a></div>
-		</div>
-	</section>
-
 	<!-- Agenda -->
 	<?php $agenda_home = setting( 'agenda_enabled', 1 ) ? agenda_upcoming( 3 ) : array(); if ( $agenda_home ) : ?>
 	<section class="fe-section">
@@ -364,49 +364,6 @@ function view_home() {
 		</div>
 	</section>
 	<?php endif; ?>
-
-	<!-- Nos radios -->
-	<section class="fe-section">
-		<div class="fe-container">
-			<span class="fe-kicker">Nos radios</span>
-			<h2>Deux radios, une même énergie</h2>
-			<div class="fe-radios">
-				<?php
-				$radio_desc = array(
-					'flashfm' => 'Flash FM 107.2 FM — Couvin · Chimay : le son de votre région, en direct sur le net.',
-				);
-				foreach ( $stations as $st ) :
-					$grad = 'linear-gradient(120deg,' . $st['color'] . ',' . ( isset( $st['accent'] ) ? $st['accent'] : $st['color'] ) . ')';
-					$st_logo = station_logo_url( $st );
-				?>
-					<div class="fe-radio-card" style="--card-grad:<?php echo e( $grad ); ?>">
-						<?php if ( $st_logo ) : ?><img class="fe-radio-card__logo" src="<?php echo e( $st_logo ); ?>" alt="<?php echo e( $st['name'] ); ?>"><?php endif; ?>
-						<span class="fe-radio-card__freq"><?php echo e( $st['freq'] ); ?></span>
-						<p><?php echo e( isset( $radio_desc[ $st['slug'] ] ) ? $radio_desc[ $st['slug'] ] : $st['name'] ); ?></p>
-						<a class="fe-radio-card__listen" href="<?php echo url( '/#fe-ecouter' ); ?>" data-fe-stream="<?php echo e( $st['slug'] ); ?>">
-							<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Écouter
-						</a>
-					</div>
-				<?php endforeach; ?>
-			</div>
-		</div>
-	</section>
-
-	<!-- DanceFloor System -->
-	<section class="fe-section fe-section--alt">
-		<div class="fe-container">
-			<div class="fe-feature">
-				<?php if ( setting( 'img_dancefloor' ) ) : ?><img class="fe-feature__img" src="<?php echo e( setting( 'img_dancefloor' ) ); ?>" alt="DanceFloor System — platines" loading="lazy"><?php endif; ?>
-				<div class="fe-feature__overlay"></div>
-				<div class="fe-feature__body">
-					<span class="fe-kicker"><?php echo e( setting( 'bloc_dancefloor_kicker', 'Mercredi 19h → 23h30' ) ); ?></span>
-					<h2><?php echo e( setting( 'bloc_dancefloor_title', 'DanceFloor System' ) ); ?></h2>
-					<p><?php echo e( setting( 'bloc_dancefloor_text' ) ); ?></p>
-					<?php if ( setting( 'facebook_dfs' ) ) : ?><a class="fe-btn" href="<?php echo e( setting( 'facebook_dfs' ) ); ?>" target="_blank" rel="noopener">La page de l’émission</a><?php endif; ?>
-				</div>
-			</div>
-		</div>
-	</section>
 
 	<!-- Rejoignez-nous -->
 	<section class="fe-section">
@@ -448,6 +405,7 @@ function view_home() {
 		</div>
 	</section>
 
+	<?php if ( partenaires() ) : ?>
 	<!-- Partenaires -->
 	<section class="fe-section">
 		<div class="fe-container">
@@ -466,6 +424,8 @@ function view_home() {
 			<div class="fe-actus__all"><a class="fe-btn fe-btn--ghost" href="<?php echo url( 'annonceurs' ); ?>">Tous nos partenaires</a></div>
 		</div>
 	</section>
+	<?php endif; ?>
+
 	<?php
 	fe_footer();
 }
@@ -630,7 +590,7 @@ function view_grille() {
 					$live = ( $num === $today ) && ( (int) date( 'G' ) * 60 + (int) date( 'i' ) ) >= h2m( $slot[0] ) && ( (int) date( 'G' ) * 60 + (int) date( 'i' ) ) < h2m( $slot[1] );
 				?>
 					<div class="fe-slot<?php echo $live ? ' fe-slot--live' : ''; ?>" data-start="<?php echo e( $slot[0] ); ?>" data-end="<?php echo e( $slot[1] ); ?>">
-						<span class="fe-slot__emoji"><?php if ( $em && ! empty( $em['image'] ) ) : ?><img src="<?php echo e( $em['image'] ); ?>" alt="" loading="lazy"><?php else : ?><?php echo $em ? emission_emoji( $em['name'] ) : '🎶'; ?><?php endif; ?></span>
+						<span class="fe-slot__emoji"><?php $em_img = $em ? emission_image( $em ) : ''; ?><?php if ( $em_img ) : ?><img src="<?php echo e( $em_img ); ?>" alt="" loading="lazy"><?php else : ?><?php echo $em ? emission_emoji( $em['name'] ) : '🎶'; ?><?php endif; ?></span>
 						<span class="fe-slot__time"><?php echo e( $slot[0] . ' – ' . $slot[1] ); ?></span>
 						<span class="fe-slot__name"><?php echo $em ? e( $em['name'] ) : ''; ?></span>
 						<?php if ( $anim ) : ?><span class="fe-slot__anim">avec <a href="<?php echo url( 'equipe/' . $anim['slug'] ); ?>"><?php echo e( $anim['name'] ); ?></a></span><?php endif; ?>
@@ -655,7 +615,7 @@ function view_equipe() {
 				<?php foreach ( animateurs() as $a ) : ?>
 					<div class="fe-partner">
 						<a href="<?php echo url( 'equipe/' . $a['slug'] ); ?>">
-							<?php if ( ! empty( $a['photo'] ) ) : ?><img src="<?php echo e( $a['photo'] ); ?>" alt="<?php echo e( $a['name'] ); ?>" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 12px" loading="lazy"><?php endif; ?>
+							<?php $a_ph = animateur_photo( $a ); ?><?php if ( $a_ph ) : ?><img src="<?php echo e( $a_ph ); ?>" alt="<?php echo e( $a['name'] ); ?>" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 12px" loading="lazy"><?php endif; ?>
 							<div class="fe-partner__name"><?php echo e( $a['name'] ); ?></div>
 						</a>
 						<div class="fe-partner__tag"><?php echo e( $a['role'] ); ?></div>
@@ -677,7 +637,7 @@ function view_animateur( $slug ) {
 	page_title_block( 'L’équipe', $a['name'] );
 	?>
 	<div class="fe-content">
-		<?php if ( ! empty( $a['photo'] ) ) : ?><img src="<?php echo e( $a['photo'] ); ?>" alt="<?php echo e( $a['name'] ); ?>" style="max-width:220px;border-radius:50%"><?php endif; ?>
+		<?php $a_ph = animateur_photo( $a ); ?><?php if ( $a_ph ) : ?><img src="<?php echo e( $a_ph ); ?>" alt="<?php echo e( $a['name'] ); ?>" style="max-width:220px;border-radius:50%"><?php endif; ?>
 		<p><strong><?php echo e( $a['role'] ); ?></strong></p>
 		<?php if ( ! empty( $a['bio'] ) ) : ?><p><?php echo e( $a['bio'] ); ?></p><?php endif; ?>
 		<?php if ( $ems ) : ?>
@@ -705,7 +665,7 @@ function view_publicite() {
 	?>
 	<div class="fe-content" style="max-width:860px">
 		<?php if ( ! empty( $cfg['intro'] ) ) : ?><p class="fe-lead"><?php echo e( $cfg['intro'] ); ?></p><?php endif; ?>
-		<?php if ( setting( 'img_pub' ) ) : ?><img src="<?php echo e( setting( 'img_pub' ) ); ?>" alt="Publicité sur Flash FM"><?php endif; ?>
+		<?php $pub_img = pub_cover_image(); ?><?php if ( $pub_img ) : ?><img src="<?php echo e( $pub_img ); ?>" alt="Flash FM — publicité"><?php endif; ?>
 		<?php if ( setting( 'pub_contact' ) ) : ?><p><strong>Contactez notre responsable publicitaire</strong><br><?php echo e( setting( 'pub_contact' ) ); ?></p><?php endif; ?>
 
 		<?php if ( form_success() ) : ?>
