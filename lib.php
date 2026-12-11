@@ -943,25 +943,30 @@ function handle_audio_upload( $field, $prefix = 'audio', $max_bytes = 62914560, 
 	return $safe;
 }
 
-function handle_upload( $field, $prefix = 'img' ) {
+function handle_upload( $field, $prefix = 'img', &$error = null ) {
+	$error = null;
 	if ( empty( $_FILES[ $field ] ) || UPLOAD_ERR_NO_FILE === $_FILES[ $field ]['error'] ) {
 		return '';
 	}
 	if ( UPLOAD_ERR_OK !== $_FILES[ $field ]['error'] ) {
+		$error = 'Erreur PHP à l’envoi du fichier (code ' . (int) $_FILES[ $field ]['error'] . ' — limite serveur atteinte ?).';
 		return '';
 	}
 	// Limite de taille : 5 Mo max
 	if ( isset( $_FILES[ $field ]['size'] ) && $_FILES[ $field ]['size'] > 5 * 1024 * 1024 ) {
+		$error = 'Image trop volumineuse : 5 Mo maximum.';
 		return '';
 	}
 	$allowed = array( 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'avif' => 'image/avif', 'svg' => 'image/svg+xml' );
 	$name = $_FILES[ $field ]['name'];
 	$ext = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
 	if ( ! isset( $allowed[ $ext ] ) ) {
+		$error = 'Extension non acceptée (JPG, PNG, GIF, WEBP, AVIF, SVG).';
 		return '';
 	}
 	$tmp = $_FILES[ $field ]['tmp_name'];
 	if ( 'svg' !== $ext && function_exists( 'getimagesize' ) && ! @getimagesize( $tmp ) ) {
+		$error = 'Fichier non reconnu comme une image valide.';
 		return '';
 	}
 	$safe = $prefix . '-' . date( 'Ymd-His' ) . '-' . bin2hex( random_bytes( 4 ) ) . '.' . $ext;

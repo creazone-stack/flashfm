@@ -35,7 +35,7 @@ if ( $id && ! $p ) { $p = null; }
 	<div class="adm-field">
 		<label for="image">Image à la une (URL)</label>
 		<input type="url" id="image" name="image" value="<?php echo e( $p && ! empty( $p['image'] ) ? $p['image'] : '' ); ?>">
-		<p class="hint">…ou téléversez une image (elle sera hébergée dans <code>uploads/</code>) :</p>
+		<p class="hint">…ou téléversez une image (hébergée dans <code>uploads/</code>, 5 Mo max — envoi avec barre de progression, comme pour le podcast) :</p>
 		<input type="file" name="image_file" accept="image/*">
 	</div>
 	<div class="adm-field">
@@ -43,11 +43,6 @@ if ( $id && ! $p ) { $p = null; }
 		<input type="url" id="audio" name="audio" value="<?php echo e( $p && ! empty( $p['audio'] ) ? $p['audio'] : '' ); ?>" placeholder="https://… (optionnel)">
 		<p class="hint">…ou téléversez un fichier son (MP3, WAV, OGG, M4A, AAC, FLAC, OPUS — <b>60 Mo max</b>, hébergé dans <code>uploads/</code>). L’envoi démarre dès la sélection du fichier, indépendamment de l’enregistrement de l’article :</p>
 		<input type="file" name="audio_file" accept="audio/*,.mp3,.wav,.ogg,.oga,.m4a,.aac,.flac,.opus,.webm,.mp4">
-		<div id="audio-progress" class="adm-progress" hidden>
-			<div id="audio-progress-fill" class="adm-progress__fill"></div>
-			<span id="audio-progress-pct" class="adm-progress__pct">0%</span>
-		</div>
-		<p id="audio-upload-status" class="hint" style="margin-top:6px"></p>
 		<?php if ( $p && ! empty( $p['audio'] ) ) : ?>
 		<p class="hint" style="margin-top:8px">
 			<audio controls preload="none" src="<?php echo e( $p['audio'] ); ?>" style="width:100%;max-width:440px;height:40px"></audio>
@@ -61,58 +56,93 @@ if ( $id && ! $p ) { $p = null; }
 	</div>
 	<script>
 (function () {
-	var file = document.querySelector('input[name="audio_file"]');
-	if (!file || !file.form) return;
-	var url = document.getElementById('audio');
-	var bar = document.getElementById('audio-progress');
-	var fill = document.getElementById('audio-progress-fill');
-	var pct = document.getElementById('audio-progress-pct');
-	var status = document.getElementById('audio-upload-status');
-	var csrfInput = file.form.querySelector('input[name="csrf"]');
-	file.addEventListener('change', function () {
-		if (!file.files.length || !window.FormData || !window.XMLHttpRequest) return; // repli : upload classique au submit
+	function fmtSize(b) { return (Math.round(b / 104857.6) / 10) + ' Mo'; }
+	function fmtDur(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+	function ensureUI(input) {
+		var p = input.parentNode;
+		var bar = p.querySelector('.adm-progress');
+		if (!bar) {
+			bar = document.createElement('div');
+			bar.className = 'adm-progress';
+			bar.hidden = true;
+			var fill = document.createElement('div');
+			fill.className = 'adm-progress__fill';
+			var pct = document.createElement('span');
+			pct.className = 'adm-progress__pct';
+			pct.textContent = '0%';
+			bar.appendChild(fill);
+			bar.appendChild(pct);
+			p.insertBefore(bar, input.nextSibling);
+		}
+		var status = p.querySelector('.adm-upload-status');
+		if (!status) {
+			status = document.createElement('p');
+			status.className = 'hint adm-upload-status';
+			status.style.marginTop = '6px';
+			p.insertBefore(status, bar.nextSibling);
+		}
+		return { bar: bar, fill: bar.querySelector('.adm-progress__fill'), pct: bar.querySelector('.adm-progress__pct'), status: status };
+	}
+	var form = document.querySelector('form.adm-form');
+	if (!form) return;
+	var csrfInput = form.querySelector('input[name="csrf"]');
+	form.addEventListener('change', function (e) {
+		var t = e.target;
+		var cfg = null;
+		if (t.name === 'audio_file') { cfg = { urlId: 'audio', action: 'upload_audio', max: 62914560, label: '60 Mo' }; }
+		else if (t.name === 'image_file') { cfg = { urlId: 'image', action: 'upload_image', max: 5242880, label: '5 Mo' }; }
+		if (!cfg || !t.files || !t.files.length) { return; }
+		if (!window.FormData || !window.XMLHttpRequest) { return; } // repli : upload classique au submit
+		var f = t.files[0];
+		var ui = ensureUI(t);
+		if (f.size > cfg.max) {
+			ui.status.style.color = '#FFB3BA';
+			ui.status.textContent = '❌ Fichier trop volumineux : ' + cfg.label + ' max (' + fmtSize(f.size) + ').';
+			t.value = '';
+			return;
+		}
+		var url = document.getElementById(cfg.urlId);
 		var fd = new FormData();
-		fd.append('action', 'upload_audio');
+		fd.append('action', cfg.action);
 		fd.append('csrf', csrfInput ? csrfInput.value : '');
-		fd.append('audio_file', file.files[0]);
+		fd.append(t.name, f);
 		var xhr = new XMLHttpRequest();
-		xhr.open('POST', file.form.getAttribute('action') || 'admin.php');
-		bar.hidden = false;
-		fill.style.width = '0%';
-		pct.textContent = '0%';
-		status.style.color = '';
-		status.textContent = 'Envoi en cours…';
-		xhr.upload.addEventListener('progress', function (e) {
-			if (e.lengthComputable) {
-				var p = Math.round((e.loaded / e.total) * 100);
-				fill.style.width = p + '%';
-				pct.textContent = p + '%';
+		xhr.open('POST', form.getAttribute('action') || 'admin.php');
+		ui.bar.hidden = false;
+		ui.fill.style.width = '0%';
+		ui.pct.textContent = '0%';
+		ui.status.style.color = '';
+		ui.status.textContent = 'Envoi en cours…';
+		xhr.upload.addEventListener('progress', function (ev) {
+			if (ev.lengthComputable) {
+				var p = Math.round((ev.loaded / ev.total) * 100);
+				ui.fill.style.width = p + '%';
+				ui.pct.textContent = p + '%';
 			}
 		});
 		xhr.onload = function () {
 			var data = {};
 			try { data = JSON.parse(xhr.responseText); } catch (err) {}
 			if (xhr.status === 200 && data.ok) {
-				url.value = data.url;
-				fill.style.width = '100%';
-				pct.textContent = '100%';
-				var dur = data.duration ? ', durée ' + Math.floor(data.duration / 60) + ':' + ('0' + (data.duration % 60)).slice(-2) : '';
-				status.style.color = '#CDE8B5';
-				status.textContent = '✅ Fichier envoyé : ' + data.file + ' (' + (Math.round(data.size / 104857.6) / 10) + ' Mo' + dur + ') — l’URL est renseignée, enregistrez l’article.';
-				// éviter un double envoi au submit du formulaire
-				var clone = file.cloneNode(true);
-				file.parentNode.replaceChild(clone, file);
+				if (url) { url.value = data.url; }
+				ui.fill.style.width = '100%';
+				ui.pct.textContent = '100%';
+				var extra = data.duration ? ', durée ' + fmtDur(data.duration) : '';
+				ui.status.style.color = '#CDE8B5';
+				ui.status.textContent = '✅ Envoyé : ' + data.file + ' (' + fmtSize(data.size) + extra + ') — enregistrez l’article pour valider.';
+				// éviter un double envoi au submit : le champ fichier est vidé (délégation = listener conservé)
+				t.value = '';
 			} else {
-				fill.style.width = '0%';
-				pct.textContent = '0%';
-				status.style.color = '#FFB3BA';
-				status.textContent = '❌ ' + (data.error || ('Erreur HTTP ' + xhr.status));
+				ui.fill.style.width = '0%';
+				ui.pct.textContent = '0%';
+				ui.status.style.color = '#FFB3BA';
+				ui.status.textContent = '❌ ' + (data.error || ('Erreur HTTP ' + xhr.status + (xhr.responseText && xhr.responseText.indexOf('<') === 0 ? ' (réponse non JSON — session expirée ? reconnectez-vous)' : '')));
 			}
 		};
 		xhr.onerror = function () {
-			fill.style.width = '0%';
-			status.style.color = '#FFB3BA';
-			status.textContent = '❌ Erreur réseau pendant l’envoi (le fichier sera renvoyé à l’enregistrement du formulaire).';
+			ui.fill.style.width = '0%';
+			ui.status.style.color = '#FFB3BA';
+			ui.status.textContent = '❌ Erreur réseau pendant l’envoi (le fichier sera renvoyé à l’enregistrement du formulaire).';
 		};
 		xhr.send(fd);
 	});

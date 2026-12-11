@@ -334,6 +334,13 @@ function admin_handle_action( $action, $section ) {
 
 		case 'upload_audio':
 			// Upload indépendant (XHR + barre de progression) : renvoie du JSON, n'enregistre pas l'article
+			// POST trop gros pour post_max_size : $_POST/$_FILES sont alors vides -> réponse JSON explicite
+			if ( (int) ( $_SERVER['CONTENT_LENGTH'] ?? 0 ) > 0 && empty( $_POST ) && empty( $_FILES ) ) {
+				header( 'Content-Type: application/json; charset=utf-8' );
+				http_response_code( 413 );
+				echo json_encode( array( 'ok' => false, 'error' => 'POST vide côté serveur : post_max_size / upload_max_filesize PHP est inférieure à la taille envoyée. Montez-les à 70M / 64M (.user.ini avec FPM, php_value dans .htaccess avec mod_php).' ) );
+				exit;
+			}
 			header( 'Content-Type: application/json; charset=utf-8' );
 			$err = null;
 			$file = handle_audio_upload( 'audio_file', 'audio', 62914560, $err );
@@ -348,6 +355,31 @@ function admin_handle_action( $action, $section ) {
 				'file'     => $file,
 				'size'     => (int) @filesize( UPLOAD_DIR . '/' . $file ),
 				'duration' => (int) round( audio_duration( UPLOAD_DIR . '/' . $file ) ),
+			) );
+			exit;
+
+		case 'upload_image':
+			// Upload d'image à la une, indépendant (XHR + barre de progression), 5 Mo max
+			// POST trop gros pour post_max_size : $_POST/$_FILES sont alors vides -> réponse JSON explicite
+			if ( (int) ( $_SERVER['CONTENT_LENGTH'] ?? 0 ) > 0 && empty( $_POST ) && empty( $_FILES ) ) {
+				header( 'Content-Type: application/json; charset=utf-8' );
+				http_response_code( 413 );
+				echo json_encode( array( 'ok' => false, 'error' => 'POST vide côté serveur : post_max_size / upload_max_filesize PHP est inférieure à la taille envoyée. Montez-les à 70M / 64M (.user.ini avec FPM, php_value dans .htaccess avec mod_php).' ) );
+				exit;
+			}
+			header( 'Content-Type: application/json; charset=utf-8' );
+			$err = null;
+			$file = handle_upload( 'image_file', 'post', $err );
+			if ( ! $file ) {
+				http_response_code( 422 );
+				echo json_encode( array( 'ok' => false, 'error' => $err ?: 'Upload refusé.' ) );
+				exit;
+			}
+			echo json_encode( array(
+				'ok'   => true,
+				'url'  => upload_url( $file ),
+				'file' => $file,
+				'size' => (int) @filesize( UPLOAD_DIR . '/' . $file ),
 			) );
 			exit;
 
