@@ -1,0 +1,9 @@
+# Données runtime (créées au premier lancement / par l'admin) — ne pas versionner
+data/*.json
+data/cache/
+uploads/*
+!uploads/.gitkeep
+!data/.gitkeep
+
+# Config locale éventuelle (chemins data/ hors webroot)
+config.php

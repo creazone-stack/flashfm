@@ -1,0 +1,2 @@
+# Interdit l'accès direct aux données (JSON) même si mod_rewrite est inactif
+Require all denied
